@@ -11,9 +11,14 @@ export {
   type LayerControlRenderAnchor,
   type LayerControlRenderLayerRow,
   type LayerMetadata,
+  type PopupContext,
   type PopupOptions,
   setSourceFilter,
   type Where,
   whereToCql,
 } from "coordo";
-export type { FilterSpecification, Map as MapInstance } from "maplibre-gl";
+export type {
+  FilterSpecification,
+  Map as MapInstance,
+} from "maplibre-gl";
+
