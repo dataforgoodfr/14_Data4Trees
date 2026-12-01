@@ -15,9 +15,9 @@ S3_SECRET_ACCESS_KEY=<access key>
 ```
 La `key id` et l'`access key` sont à demander aux tech leads.
 
-Il n'y a ensuite plus qu'à tout lancer avec:
+Depuis la racine du dépôt, lancez ensuite:
 ```bash
-docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up
+docker compose --env-file .env -f docker/compose.dev.yaml up
 ```
 
 Vous pouvez accéder à l'application en tapant `http://localhost:5173/` dans la barre d'adresse de votre navigateur.
@@ -29,12 +29,12 @@ Vous pouvez accéder à l'application en tapant `http://localhost:5173/` dans la
 
 Pour forcer le build complet des applications (si vous ajoutez une dépendance par exemple):
 ```bash
-docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up --build
+docker compose --env-file .env -f docker/compose.dev.yaml up --build
 ```
 
 Pour ne lancer que le backend:
 ```bash
-docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up backend
+docker compose --env-file .env -f docker/compose.dev.yaml up backend
 ```
 
 >[!NOTE]
@@ -42,7 +42,7 @@ docker compose -f docker/compose.yaml -f docker/compose.dev.yaml up backend
 >De ce fait, si des changements ont été fait côté `coordo`, il se pourrait que `docker` ne les télécharge pas automatiquement.
 >Dans ce cas, vous pouvez forcer le `build` complet avec:
 >```bash
->docker compose -f docker/compose.dev.yaml build --no-cache
+>docker compose --env-file .env -f docker/compose.dev.yaml build --no-cache
 >```
 >et relancer l'application
 >Si vous avez toujours un problème, vous pouvez tenter de supprimer les containers / images et volumes avec:

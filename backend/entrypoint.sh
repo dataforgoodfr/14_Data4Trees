@@ -2,8 +2,8 @@
 set -euo pipefail
 
 echo "Migrating database..."
-uv run python manage.py migrate && uv run python manage.py collectstatic --clear --noinput
+python manage.py migrate && python manage.py collectstatic --clear --noinput
 echo "Creating superuser..."
-uv run python manage.py createsuperuser --noinput
+python manage.py createsuperuser --noinput || echo "Superuser creation failed; continuing"
 echo "Starting server..."
-uv run python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 0.0.0.0:8000
