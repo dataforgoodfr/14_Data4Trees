@@ -3,20 +3,55 @@ import shutil
 import logging
 from typing import ClassVar
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pandas as pd
 from django.contrib.auth.models import Permission
 from django.contrib.auth import get_user_model
-from django.test import TestCase, SimpleTestCase
+from django.core.cache import caches
+from django.test import TestCase, SimpleTestCase, override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from maps.stats import mrp_mean
+from maps.views import map_view
 
 
 logger = logging.getLogger(__name__)
+
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }
+)
+class MapViewCacheTest(SimpleTestCase):
+    def setUp(self):
+        caches["default"].clear()
+        self.addCleanup(caches["default"].clear)
+
+    @patch("maps.views.get_user_map")
+    def test_style_response_caches(self, get_user_map):
+        user_map = Mock()
+        user_map.handle_request.return_value = {
+            "date": pd.Timestamp("2024-01-02T03:04:05")
+        }
+        get_user_map.return_value = user_map
+        request_factory = APIRequestFactory()
+
+        first_response = map_view(request_factory.get("/api/maps/style.json"), "style")
+        second_response = map_view(request_factory.get("/api/maps/style.json"), "style")
+        logger.info(f"First response: {first_response.content}")
+        expected = {"date": "2024-01-02T03:04:05"}
+        self.assertEqual(json.loads(first_response.content), expected)
+        self.assertEqual(json.loads(second_response.content), expected)
+        self.assertEqual(first_response["Content-Type"], "application/json")
+        get_user_map.assert_called_once()
+        user_map.handle_request.assert_called_once_with("GET", "style", b"")
+
 
 class SerializationTest(SimpleTestCase):
     def test_mrp_mean_returns_json_serializable_values(self):
@@ -51,6 +86,8 @@ class DatapackageTest(TestCase):
         )
         token = self.get_jwt_for_user(user)
         self.authenticate_user(token)
+        caches["default"].clear()
+        self.addCleanup(caches["default"].clear)
 
     def tearDown(self):
         try:
