@@ -15,6 +15,6 @@ urlpatterns = [
         views.get_calculation_filters_view,
         name="maps-get-calculation-filters",
     ),
-    re_path(r"^(?!dashboard)(?P<subpath>\w+)", views.my_map_view, name="maps-data"),
+    re_path(r"^(?!dashboard)(?P<subpath>\w+)", views.map_view, name="maps-data"),
     path("dashboard/<layer_id>", views.dashboard_view, name="dashboard-data"),
 ]
