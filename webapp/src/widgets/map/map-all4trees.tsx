@@ -19,7 +19,7 @@ import {
   SocioEcoIndicator,
 } from "@features/popup/socio-eco";
 
-import { LAYERS } from "@shared/api/layers";
+import { ENQUETE_FEATURE_KEY, LAYERS } from "@shared/api/layers";
 import { useMap } from "@shared/hooks/use-map-all4trees";
 import { useApi } from "@shared/hooks/useApi";
 
@@ -74,9 +74,11 @@ export const MapAll4Trees: FC = () => {
       trigger: "click",
     });
 
-    // Set the popup for the "enquete" layer
+    // Set the popup for the "enquete" layer. With the feature key, an open
+    // popup follows the calculation filters instead of going stale.
     mapApiRef.current.setLayerPopup<SocioEcoData>({
       centerOnClick: true,
+      featureKey: ENQUETE_FEATURE_KEY,
       layerId: LAYERS.ENQUETE,
       popupConfig: DEFAULT_POPUP_CONFIG,
       renderCallback: getRenderPopupLayer<SocioEcoData>({

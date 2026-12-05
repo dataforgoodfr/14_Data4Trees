@@ -3,7 +3,11 @@ import { createRoot } from "react-dom/client";
 
 import type { ExternalDataFetcher } from "@features/external-data/getter";
 
-import type { LayerMetadata, PopupOptions } from "@shared/lib/coordo";
+import type {
+  LayerMetadata,
+  PopupContext,
+  PopupOptions,
+} from "@shared/lib/coordo";
 
 import type { IndicatorPopupHeaderProps } from "./components/indicator-popup-header";
 import { Popup } from "./components/popup";
@@ -31,8 +35,14 @@ export const DEFAULT_POPUP_CONFIG: PopupOptions = {
 
 export type RenderPopupProps<T> = {
   className: string;
+  /** The feature's properties, kept up to date (see `featureKey`). */
   data: T;
   metadata: LayerMetadata;
+  /**
+   * The feature no longer exists in the layer data, e.g. no household matches
+   * the calculation filters anymore. `data` is then the last known one.
+   */
+  hasNoMatch: boolean;
 } & Pick<IndicatorPopupHeaderProps, "onClose" | "toggleShiftSize">;
 
 export function getRenderPopupLayer<Properties>({
@@ -44,22 +54,33 @@ export function getRenderPopupLayer<Properties>({
   toggleShiftSize: IndicatorPopupHeaderProps["toggleShiftSize"];
   getExternalData: ExternalDataFetcher;
 }) {
-  return (properties: Properties, metadata: LayerMetadata) => {
+  return (
+    properties: Properties,
+    metadata: LayerMetadata,
+    context: PopupContext<Properties>,
+  ) => {
     const container = document.createElement("div");
     const root = createRoot(container);
     // Enforce custom/dynamic max-width at the inner container level
     container.className = "h-full w-full max-w-[var(--popup-max-width)]";
 
+    // However the popup closes (map click, ✕, another popup), release the
+    // React root. Deferred: the close can come from a React event handler of
+    // this very root (the ✕), which must not unmount it synchronously.
+    context.onClose(() => queueMicrotask(() => root.unmount()));
+
     root.render(
       <Popup
         childrenProps={{
           className: "h-(--popup-height) max-h-full",
-          data: properties,
           metadata: metadata,
-          onClose: () => root.unmount(),
+          // Removes the MapLibre popup too, which then unmounts the root.
+          onClose: context.close,
           toggleShiftSize,
         }}
+        context={context}
         getExternalData={getExternalData}
+        initialData={properties}
         PopupContent={Element}
       />,
     );
