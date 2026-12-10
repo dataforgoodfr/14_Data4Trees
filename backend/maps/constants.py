@@ -1,6 +1,3 @@
-from django.contrib.admin import filters
-
-
 LAYER_INVENTAIRE_FOR ='inventaire_for'
 LAYER_INVENTAIRE_BIO ='inventaire_bio'
 LAYER_ENQUETE ='enquete'

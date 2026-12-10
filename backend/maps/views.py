@@ -1,7 +1,5 @@
-import logging
-
 from django.contrib.auth.decorators import permission_required
-from django.http import HttpResponse, JsonResponse, request
+from django.http import HttpResponse, JsonResponse
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -12,10 +10,10 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from . import stats
 from .constants import FILTERS, LAYER_INVENTAIRE_FOR, MAP, STYLE_PATH, CACHE_KEY_BY_VIEW, CALCULATION_FILTERS
 from .datapackage_manager import DatapackageManager
-from .services.cache import clear_public_cache, clear_user_cache, get_or_set_cached_response
-from .services.user_map import get_user_map
-from .services.filters import get_all4trees_filters
+from .services.cache import get_or_set_cached_response
 from .services.calculation_filters import get_calculation_filters
+from .services.filters import get_all4trees_filters
+from .services.user_map import get_user_map
 
 @api_view(['GET', 'POST'])
 @authentication_classes([JWTAuthentication])
