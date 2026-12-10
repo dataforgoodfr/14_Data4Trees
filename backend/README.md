@@ -22,8 +22,29 @@ Endpoints
 Plus d'infos sur la gestion des tokens:
 https://django-rest-framework-simplejwt.readthedocs.io/en/latest/index.html
 
-Installation
+
+Set up environment
 ------------
+1. Create a `.env` file in the project folder and add the S3 access variables :
+```
+S3_ACCESS_KEY_ID=<secret>
+S3_SECRET_ACCESS_KEY=<secret>
+```
+
+2. Create ̀`backend/.env` file and add a variable `DJANGO_SECRET_KEY`. You can use the result of this command:
+```bash
+printf 'DJANGO_SECRET_KEY=%s\n' "$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')"
+```
+
+Run with Docker
+------------
+
+```bash
+docker compose --env-file .env -f docker/compose.dev.yaml up --build -d
+```
+
+Installation (for developement)
+--------
 
 ### Python environment
 
@@ -38,14 +59,16 @@ uv sync
 
 ### Prepare Django
 
-1. Add DJANGO_SECRET_KEY to your .env
-```bash
-printf 'DJANGO_SECRET_KEY=%s\n' "$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> .env
-```
+Ensure the `DJANGO_SECRET_KEY` is defined in the .env file
 
-2. Collect static files
+1. Collect static files
 ```bash
 uv run python manage.py collectstatic
+```
+
+2. Create cache table
+```bash
+uv run python manage.py createcachetable
 ```
 
 3. Migrate database tables into the database
@@ -54,7 +77,7 @@ uv run python manage.py migrate
 ```
 
 4. Create admin user
-``` bash
+```bash
 uv run python manage.py createsuperuser
 ```
 
@@ -104,7 +127,7 @@ To reinstall the currently locked Coordo commit without updating it:
 uv sync --reinstall-package coordo
 ```
 
-### Production Docker image
+### Maintaining Production Docker image
 
 The production `Dockerfile` uses the public `python:3.14-slim-trixie` image, not Docker Hardened Images, and runs Gunicorn as UID 65532. It copies `uv` from the official `ghcr.io/astral-sh/uv` image pinned to release `0.13.6` and its multi-platform manifest digest. The build compiles Python bytecode for faster startup. Keep the deploy-time Django secret out of the image and provide it through `DJANGO_SECRET_KEY` in the deployment environment. Rotate the old hard-coded key before deploying.
 
