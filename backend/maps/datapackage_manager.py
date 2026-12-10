@@ -102,9 +102,11 @@ class DatapackageManager:
         except ValueError as e:
             raise ParseError(e)
 
+        package = params["package"]
+        resource_type = params["resource_type"]
         # getting keys to get in self.request.FILES
         file_keys = ["data"]
-        if params["resource_type"] == LoaderType.KOBOTOOLBOX and loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
+        if resource_type == LoaderType.KOBOTOOLBOX and loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
             file_keys.append("form")
 
         files = {}
@@ -115,16 +117,16 @@ class DatapackageManager:
             
             try:
                 # creating instance of loader
-                if params["resource_type"] == LoaderType.KOBOTOOLBOX:
+                if resource_type == LoaderType.KOBOTOOLBOX:
                     if loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
-                        file_loader = KoboToolboxLoader(params["package"], files["data"], files["form"], **params.get("options", {}))
+                        file_loader = KoboToolboxLoader(package, files["data"], files["form"], **params.get("options", {}))
                     else:
-                        file_loader = KoboToolboxLoader(params["package"], files["data"], **params.get("options", {}))
+                        file_loader = KoboToolboxLoader(package, files["data"], **params.get("options", {}))
                 else:
-                    file_loader = get_file_loader(params["package"], files["data"], **params.get("options", {}))
+                    file_loader = get_file_loader(package, files["data"], **params.get("options", {}))
 
                 # lock transaction for securing concurrent write access to the catalog
-                with catalog_lock("catalog_lock"):
+                with catalog_lock(f"catalog_lock_{package}"):
                     # invoking specific method of loader instance
                     loader_result = getattr(file_loader, loader_method)()
                 response_status = (
@@ -229,7 +231,7 @@ class DatapackageManager:
         pairs = body["pairs"]
 
         # lock transaction for securing concurrent write access to the catalog
-        with catalog_lock("catalog_lock"):
+        with catalog_lock(f"catalog_lock_{package}"):
             if loader_method == LoaderMethod.ADD:
                 Loader.add_foreign_key(package, resource_name, foreign_resource_name, pairs)
             elif loader_method == LoaderMethod.REMOVE:
