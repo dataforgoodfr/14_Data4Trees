@@ -36,12 +36,17 @@ services:
         max-file: "3"
 
   create-cache-table:
-    build: .
+    build:
+      context: ../backend
     command: uv run python manage.py createcachetable
-    depends_on:
-      backend_db_test:
-        condition: service_healthy
+    environment:
+      DEBUG: "False"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in the deployment environment}
+    volumes:
+      - backend_db_test:/app/db
     restart: "no"
+    networks:
+      - d4g-internal
 
   
   webapp_test:
