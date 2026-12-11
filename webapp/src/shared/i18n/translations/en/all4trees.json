@@ -228,6 +228,7 @@
       "title": "Plot n°{{ id }}"
     },
     "socioEco": {
+      "noMatch": "No household matches the filters of the Report tab.",
       "subtitleCount": "",
       "subtitleCount_one": "{{ count }} household surveyed",
       "subtitleCount_other": "{{ count }} households surveyed",

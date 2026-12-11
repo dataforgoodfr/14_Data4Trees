@@ -1,5 +1,5 @@
 import { cx } from "class-variance-authority";
-import { Calendar, UsersIcon } from "lucide-react";
+import { Calendar, InfoIcon, UsersIcon } from "lucide-react";
 import { Activity, type FC, useState } from "react";
 
 import { useExternalData } from "@features/external-data/context";
@@ -22,6 +22,8 @@ import { formatDate } from "@shared/lib/utils";
 import { GridSelector } from "@shared/ui/grid-selector";
 import { i18nInstance, useTranslation } from "@i18n";
 
+import { Alert, AlertDescription } from "@ui/alert";
+
 import type { RenderPopupProps } from "../renderPopup";
 import type { SocioEcoData } from "./types";
 
@@ -37,6 +39,7 @@ const TABS: Record<string, TabKind> = {
 export const SocioEcoIndicator: FC<SocioEcoIndicatorProps> = ({
   data,
   className,
+  hasNoMatch,
   ...headerProps
 }) => {
   const { t } = useTranslation("all4trees");
@@ -65,7 +68,7 @@ export const SocioEcoIndicator: FC<SocioEcoIndicatorProps> = ({
       <IndicatorPopupHeader
         icon={<UsersIcon size={ICON_SIZE_HEADER} />}
         subtitle={t("popup.socioEco.subtitleCount", {
-          count: data.household_nb,
+          count: hasNoMatch ? 0 : data.household_nb,
         })}
         title={title}
         {...headerProps}
@@ -76,31 +79,48 @@ export const SocioEcoIndicator: FC<SocioEcoIndicatorProps> = ({
         </div>
       </IndicatorPopupHeader>
 
-      <GridSelector
-        className="m-2 text-base"
-        onChange={(value) => setSelectedTab(value as TabKind)}
-        options={[
-          {
-            id: TABS.RESOURCES,
-            label: tabs[TABS.RESOURCES],
-          },
-          {
-            id: TABS.ECONOMY,
-            label: tabs[TABS.ECONOMY],
-          },
-        ]}
-        value={selectedTab}
-      />
+      {/* The calculation filters leave no household in this village. */}
+      {hasNoMatch && (
+        <Alert
+          className="m-2 w-auto"
+          variant="info"
+        >
+          <InfoIcon className="h-4 w-4" />
+          <AlertDescription>{t("popup.socioEco.noMatch")}</AlertDescription>
+        </Alert>
+      )}
 
-      <IndicatorScrollContainer>
-        <Activity mode={selectedTab === TABS.RESOURCES ? "visible" : "hidden"}>
-          <IndicatorElements elements={socialElements} />
-        </Activity>
+      {/* Hidden rather than unmounted, so the tab and scroll survive until the
+          filters are widened again. */}
+      <Activity mode={hasNoMatch ? "hidden" : "visible"}>
+        <GridSelector
+          className="m-2 text-base"
+          onChange={(value) => setSelectedTab(value as TabKind)}
+          options={[
+            {
+              id: TABS.RESOURCES,
+              label: tabs[TABS.RESOURCES],
+            },
+            {
+              id: TABS.ECONOMY,
+              label: tabs[TABS.ECONOMY],
+            },
+          ]}
+          value={selectedTab}
+        />
 
-        <Activity mode={selectedTab === TABS.ECONOMY ? "visible" : "hidden"}>
-          <IndicatorElements elements={economicElements} />
-        </Activity>
-      </IndicatorScrollContainer>
+        <IndicatorScrollContainer>
+          <Activity
+            mode={selectedTab === TABS.RESOURCES ? "visible" : "hidden"}
+          >
+            <IndicatorElements elements={socialElements} />
+          </Activity>
+
+          <Activity mode={selectedTab === TABS.ECONOMY ? "visible" : "hidden"}>
+            <IndicatorElements elements={economicElements} />
+          </Activity>
+        </IndicatorScrollContainer>
+      </Activity>
     </div>
   );
 };
