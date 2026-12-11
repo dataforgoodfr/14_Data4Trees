@@ -126,6 +126,7 @@
         "ecos": "int(ecos)",
         "loc1": "int(loc1)",
         "loc2": "int(loc2)",
+        "code": "int(cod)",
         "date": "survey_date",
         "cohort": "coh",
         "taxon": "tax",
