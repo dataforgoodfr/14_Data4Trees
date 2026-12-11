@@ -33,7 +33,7 @@ export function LoginForm({ onSuccess, className, ...props }: LoginFormProps) {
 
   const { login } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
