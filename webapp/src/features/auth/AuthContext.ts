@@ -5,6 +5,7 @@ export interface AuthContextType {
   isAuthLoading: boolean;
   login: (token: string) => void;
   logout: () => Promise<void>;
+  refreshAccessToken: () => Promise<string | null>;
   token: string | null;
 }
 
