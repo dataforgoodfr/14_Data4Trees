@@ -33,9 +33,18 @@ Le Frontend est en ReactJS + Vite, dans le dossier [webapp](./webapp).
 
 [Readme du Frontend](./webapp/README.md)
 
-## Développement et déploiement de l'application
+## Développement
 
-Voir les [instructions](./docker/README.md) pour le développement et le déploiement en local ainsi que pour le déploiement sur l'environnement de staging.
+Voir les [instructions](./docker/README.md) pour le développement et le déploiement en local ainsi que pour le déploiement sur l'environnement de staging Cooify.
+
+
+## Déploiement 
+
+L'application est déployée en production sur CleverCloud.
+
+Les informations sur la configuration CleverCloud sont [ici](./All4trees_CleverCloud_config.md).
+
+Pour préparer une nouvelle releae, [LIRE CE DOCUMENT](./RELEASE.md).
 
 
 ## Règles de collaboration :
