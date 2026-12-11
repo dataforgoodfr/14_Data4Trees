@@ -35,6 +35,15 @@ services:
         max-size: "10m" # adjust as needed
         max-file: "3"
 
+  create-cache-table:
+    build: .
+    command: uv run python manage.py createcachetable
+    depends_on:
+      backend_db_test:
+        condition: service_healthy
+    restart: "no"
+
+  
   webapp_test:
     build:
       context: ../webapp
