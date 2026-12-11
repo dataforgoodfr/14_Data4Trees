@@ -12,6 +12,8 @@ from rest_framework.exceptions import NotFound, ParseError, APIException
 from rest_framework import status
 from coordo.loaders import get_file_loader, KoboToolboxLoader, Loader
 
+from maps.services.cache import clear_public_cache, clear_user_cache
+
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +95,7 @@ class DatapackageManager:
         An optional field 'options' can also be provided.
         In case of append or replace, an optional field 'resource' can also be specified.
         The uploaded file is saved temporarily in the system's temporary folder, processed and removed at the end.
+        Cache is cleared for the user and public cache after modifying the datapackage.
         """
         try:
             params = self.parse_params(loader_method)
@@ -136,7 +139,10 @@ class DatapackageManager:
             # in any case, delete the temporary files
             for file in files.values():
                 file.unlink(missing_ok=True)
-        
+
+        # Clear the user and public caches after modifying the datapackage
+        clear_user_cache(self.request.user.id)
+        clear_public_cache()
         return Response(
             loader_result | {"package": params["package"]},
             status=response_status,
@@ -212,6 +218,7 @@ class DatapackageManager:
         """
         Method for modifying (adding / removing) a DataPackage foreign key.
         Expects a POST request with a body containing at least the 'package', 'from' and 'to' fields.
+        Cache is cleared for the user and public cache after modifying the datapackage.
         """
         body = json.loads(self.request.body)
         package = body["package"]
@@ -226,6 +233,9 @@ class DatapackageManager:
         else:
             raise DatapackageException(f"Unhandled method {loader_method} for foreign keys.")
 
+        # Clear the user and public caches after modifying the datapackage
+        clear_user_cache(self.request.user.id)
+        clear_public_cache()
         return Response(
             {'message': self.LOADER_METHOD_TO_RESPONSE[loader_method], 'package': package},
             status=status.HTTP_200_OK
