@@ -48,6 +48,38 @@ services:
     networks:
       - d4g-internal
 
+  diagnose-db:
+    build:
+      context: ../backend
+    command:
+      - /bin/sh
+      - -c
+      - |
+        echo "===== UTILISATEUR ====="
+        id
+
+        echo "===== DOSSIER DB ====="
+        ls -ldn /app/db
+
+        echo "===== FICHIERS DB ====="
+        ls -ln /app/db
+
+        echo "===== TEST ECRITURE DOSSIER ====="
+        touch /app/db/.coolify-test && rm /app/db/.coolify-test
+
+        echo "===== CONFIGURATION DJANGO ====="
+        python manage.py shell -c 'from django.conf import settings; import os; p=settings.DATABASES["default"]["NAME"]; print("Database:", p); print("Exists:", os.path.exists(p)); print("Writable:", os.access(p, os.W_OK)); print("Directory:", os.path.dirname(p))'
+
+    environment:
+      DEBUG: "False"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in the deployment environment}
+
+    volumes:
+      - backend_db_test:/app/db:rw
+
+    restart: "no"
+    networks:
+      - d4g-internal
   
   webapp_test:
     build:
