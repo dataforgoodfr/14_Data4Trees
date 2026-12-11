@@ -51,7 +51,7 @@ Pour préparer une nouvelle releae, [LIRE CE DOCUMENT](./RELEASE.md).
 
 [Voir le guide de contribution](https://outline.services.dataforgood.fr/doc/onboarding-dev-dzWHb9O90Q)
 
-# Merci à nos contributeurs !
+# Merci à nos contributeur.ices !
 
 <a href="https://github.com/dataforgoodfr/14_Data4Trees/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=dataforgoodfr/14_Data4Trees" />
