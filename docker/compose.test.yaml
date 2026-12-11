@@ -38,7 +38,7 @@ services:
   create-cache-table:
     build:
       context: ../backend
-    command: uv run python manage.py createcachetable
+    command: python manage.py createcachetable
     environment:
       DEBUG: "False"
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in the deployment environment}
