@@ -18,8 +18,7 @@ séparées :
 -   **all4trees-data-catalog** : add-on Clever Cloud FS Bucket, système de fichier persistant monté dans le backend pour stocker le catalogue de données.
 -   **all4trees-catalog-init** : application Task Clever Cloud,
     exécutée une seule fois pour initialiser le catalogue (voir [./backend/Makefile](./backend/Makefile))
--   **all4trees-superuser-init** : application Task Clever Cloud,
-    exécutée une seule fois pour créer l'utilisateur admin de Django.
+-   **all4trees-backend-task** : application Task Clever Cloud, pour éxecuter des commandes ponctuelles (migrations, creation de bases, de user, etc.)
 
 Le dépôt principal est `https://github.com/dataforgoodfr/14_Data4Trees`, et les applications pointent sur une branche de release `all4trees-release/1.0.0`.
 
@@ -229,14 +228,14 @@ L'initialisation du catalogue n'est pas dans
 `CC_PRE_RUN_HOOK`. Cela évite de télécharger ou reconstruire des
 centaines de fichiers à chaque redémarrage ou déploiement.
 
-### 2.6 Task Clever Cloud --- initialisation du superuser Django
+### 2.6 Task Clever Cloud --- Commande ponctuelle
 
 #### Informations générales 
 
  -------------------------------------------------------------------
 | Propriété                    | Valeur connue                      |
 | ---------------------------- | ---------------------------------- |
-| Nom                          | `all4Trees-superuser-init`         | 
+| Nom                          | `all4Trees-backend-task`         | 
 | Type                         | Python Task                        |
 | Plan                         | XS  ( 1 CPUs, 1 GiB RAM)           |
 | Région                       | Paris, France (infra:clever-cloud) |
@@ -245,20 +244,21 @@ centaines de fichiers à chaque redémarrage ou déploiement.
 
 Une application Task Clever Cloud a été créée pour initialiser l'utilisateur admin de Django dans postgreSQL.
 Elle n'est pas vouée à être excutée une nouvelle fois, sauf réinitialisation de la base de données.
+Cette tâche peut être réutilisée pour exécuter des commandes ponctuelles et nécessaires avant tout déploiement.
 
 #### Variables d'environnement
 
- ----------------------------------------------------------------------------------------------------------
-| Variable                    | Valeur / forme connue                                                      |Rôle                                      |
-| --------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Variable                    | Valeur / forme connue                                                      |Rôle                                                |
+| --------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
 | `CC_PYTHON_VERSION`         | `3.14`                                                                     | Version de Python utilisée par la Task. 
-| `CC_RUN_COMMAND`            | `uv run --directory backend python -u manage.py createsuperuser --noinput` | Commande de création du superutilisateur. |
-| `DATABASE_URL`              | `<DATABASE_URL>`                                                           | Connexion à PostgreSQL.                    |
-| `DJANGO_SECRET_KEY`         | `<DJANGO_SECRET_KEY>`                                                      | Clé cryptographique Django.                |
-| `DJANGO_SUPERUSER_EMAIL`    | `<DJANGO_SUPERUSER_EMAIL>`                                                 | Adresse électronique du superutilisateur. |
-| `DJANGO_SUPERUSER_PASSWORD` | `<DJANGO_SUPERUSER_PASSWORD>`                                              | Mot de passe du superutilisateur.         |
-| `DJANGO_SUPERUSER_USERNAME` | `<DJANGO_SUPERUSER_USERNAME>`                                              | Nom du superutilisateur Django.           |
- ----------------------------------------------------------------------------------------------------------
+| `CC_RUN_COMMAND`            | `uv run --directory backend python -u manage.py createsuperuser --noinput` | Exemple de commande (création du superutilisateur) |
+| `DATABASE_URL`              | `<DATABASE_URL>`                                                           | Connexion à PostgreSQL.                            |
+| `DJANGO_SECRET_KEY`         | `<DJANGO_SECRET_KEY>`                                                      | Clé cryptographique Django.                        |
+| `DJANGO_SUPERUSER_EMAIL`    | `<DJANGO_SUPERUSER_EMAIL>`                                                 | Adresse électronique du superutilisateur.          |
+| `DJANGO_SUPERUSER_PASSWORD` | `<DJANGO_SUPERUSER_PASSWORD>`                                              | Mot de passe du superutilisateur.                  |
+| `DJANGO_SUPERUSER_USERNAME` | `<DJANGO_SUPERUSER_USERNAME>`                                              | Nom du superutilisateur Django.                    |
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ## 3. Routage par domaine et chemins
 
@@ -313,6 +313,47 @@ STATIC_ROOT = BASE_DIR / STATIC_URL
 
 WhiteNoise est installé et utilisé pour servir les fichiers statiques
 collectés. Le hook pré-démarrage exécute `collectstatic`.
+
+
+## 4. Workflow de release
+
+Les applications CleverCloud sont reliées à une branche spécifique du dépôt Git.
+Pour le première release, les applications vont être reliées à la branche `release/1.0.0`.
+Ainsi, pour les release successives, voici le workflow à adopter :
+
+### 4.1 Fusion des PR sur la branche main
+
+La branche principale `main` regroupe tous les derniers commits.
+Avant toute nouvelle release, tous les commits nécessaire à la release doivent être présents sur cette branche.
+
+### 4.2 Création d'une branche de release
+
+La prochaine étape consiste à créer une nouvelle branche de release.
+Les versions doivent respecter le [Semantic Versioning](https://semver.org/).
+Par exemple, pour une release incompatible avec les versions précédentes, on pourrait créer la branche `release/2.0.0`
+
+### 4.3 (Optionnel) Exécution d'une tâche ponctuelle
+
+Si la release MAJEURE nécessite de modifier la base de données, ou tout autre action nécessitant d'exécuter une commande spécifique, on peut passer par la tâche `all4trees-backend-task`.
+
+#### Exemple: Création d'une table de cache.
+
+La nouvelle release inclut un mécanisme de cache dans Django, qui nécessite la création d'une table de cache dans PostgreSQL.
+Django fournit la commande `python manage.py createcachetable` pour créer cette table à partir de la configuration dans `settings.py`.
+
+Pour exécuter cette tâche, voici l'ordre des opérations à effetuer dans `all4trees-backend-task`:
+1. Dans l'onglet `Environment variables`, modifier la valeur de `CC_RUN_COMMAND` : `uv run --directory backend python -u manage.py createcachetable`
+2. Dans l'onglet `Information`, modifier la branche de déploiement vers `release/2.0.0`
+3. Dans `Overview`, appuyer sur `RE-BUILD AND START` pour exécuter la tâche.
+4. Si tout se passe bien, on peut stopper l'application.
+
+### 4.4 Déploiement de `14-all4trees-backend`
+
+Une fois que le backend est prêt à être redéployer, il suffit de canger la branche suivie dans `Information` et de faire un `RE-BUILD AND START`.
+
+### 4.5 Déploiement de `14-all4trees-frontend`
+
+Idem pour le frontend.
 
 ------------------------------------------------------------------------
 
