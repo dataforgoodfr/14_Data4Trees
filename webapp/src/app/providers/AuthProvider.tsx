@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { AuthContext, logoutToken, refreshToken } from "@features/auth";
 
@@ -12,17 +12,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
 
+  const refreshAccessToken = useCallback(async () => {
+    const accessToken = await refreshToken();
+    setToken(accessToken);
+    setIsAuthenticated(accessToken !== null);
+    if (!accessToken) {
+      localStorage.removeItem("username");
+    }
+    return accessToken;
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
     async function restoreSession() {
       try {
-        const accessToken = await refreshToken();
-        if (accessToken && isMounted) {
-          setToken(accessToken);
-          setIsAuthenticated(true);
-        } else if (isMounted) {
-          localStorage.removeItem("username");
-        }
+        await refreshAccessToken();
       } catch (error) {
         if (isMounted) {
           localStorage.removeItem("username");
@@ -39,7 +43,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshAccessToken]);
 
   const login = (newToken: string) => {
     setToken(newToken);
@@ -57,7 +61,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext
-      value={{ isAuthenticated, isAuthLoading, login, logout, token }}
+      value={{
+        isAuthenticated,
+        isAuthLoading,
+        login,
+        logout,
+        refreshAccessToken,
+        token,
+      }}
     >
       {children}
     </AuthContext>
