@@ -4,7 +4,7 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isAuthLoading: boolean;
   login: (token: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   token: string | null;
 }
 

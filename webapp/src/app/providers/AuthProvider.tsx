@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 
-import { AuthContext, verifyToken } from "@features/auth";
+import { AuthContext, logoutToken, refreshToken } from "@features/auth";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -13,43 +13,41 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (!storedToken) {
-      setIsAuthLoading(false);
-      return;
-    }
-
-    async function checkToken(token: string) {
+    let isMounted = true;
+    async function restoreSession() {
       try {
-        const isValid = await verifyToken(token);
-        if (isValid) {
-          setToken(token);
+        const accessToken = await refreshToken();
+        if (accessToken && isMounted) {
+          setToken(accessToken);
           setIsAuthenticated(true);
-        } else {
-          // Token invalide, nettoyer le localStorage
-          localStorage.removeItem("token");
+        } else if (isMounted) {
           localStorage.removeItem("username");
         }
-      } catch {
-        localStorage.removeItem("token");
-        localStorage.removeItem("username");
+      } catch (error) {
+        if (isMounted) {
+          localStorage.removeItem("username");
+        }
+        throw error;
+      } finally {
+        if (isMounted) {
+          setIsAuthLoading(false);
+        }
       }
-
-      setIsAuthLoading(false);
     }
 
-    checkToken(storedToken);
+    void restoreSession();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = (newToken: string) => {
     setToken(newToken);
     setIsAuthenticated(true);
-    localStorage.setItem("token", newToken);
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
+  const logout = async () => {
+    await logoutToken();
     localStorage.removeItem("username");
     setToken(null);
     setIsAuthenticated(false);
