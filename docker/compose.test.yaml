@@ -34,7 +34,7 @@ services:
       options:
         max-size: "10m" # adjust as needed
         max-file: "3"
-
+  
   webapp_test:
     build:
       context: ../webapp

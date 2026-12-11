@@ -18,6 +18,7 @@ dependencies = [
     "python-dotenv==1.2.2",
     "psycopg==3.3.9",
     "whitenoise[brotli]==6.12.0",
+    "django-pglock>=1.8.0",
 ]
 
 [tool.uv]

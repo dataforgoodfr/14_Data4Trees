@@ -1,11 +1,10 @@
 
-import os
-
 from django.core.cache import cache
-import json
-import logging
 from django.core.serializers.json import DjangoJSONEncoder
 from dotenv import load_dotenv
+
+import json
+import logging
 
 from maps.constants import CACHE_KEY_BY_VIEW, CALCULATION_FILTERS, FILTERS, MAP, MONTH_TIMEOUT
 

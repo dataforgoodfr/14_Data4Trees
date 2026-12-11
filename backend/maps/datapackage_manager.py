@@ -12,6 +12,7 @@ from rest_framework.exceptions import NotFound, ParseError, APIException
 from rest_framework import status
 from coordo.loaders import get_file_loader, KoboToolboxLoader, Loader
 
+from data_catalog.services.lock import catalog_lock
 from maps.services.cache import clear_public_cache, clear_user_cache
 
 
@@ -87,7 +88,6 @@ class DatapackageManager:
     def remove_foreign_key(self):
         return self._handle_foreign_key(LoaderMethod.REMOVE)
     
-        
     def _handle_resources(self, loader_method: LoaderMethod):
         """
         Method for modifying (adding / removing / append / replacing) a DataPackage resource using uploaded files.
@@ -102,9 +102,11 @@ class DatapackageManager:
         except ValueError as e:
             raise ParseError(e)
 
+        package = params["package"]
+        resource_type = params["resource_type"]
         # getting keys to get in self.request.FILES
         file_keys = ["data"]
-        if params["resource_type"] == LoaderType.KOBOTOOLBOX and loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
+        if resource_type == LoaderType.KOBOTOOLBOX and loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
             file_keys.append("form")
 
         files = {}
@@ -115,16 +117,18 @@ class DatapackageManager:
             
             try:
                 # creating instance of loader
-                if params["resource_type"] == LoaderType.KOBOTOOLBOX:
+                if resource_type == LoaderType.KOBOTOOLBOX:
                     if loader_method in [LoaderMethod.ADD, LoaderMethod.REMOVE]:
-                        file_loader = KoboToolboxLoader(params["package"], files["data"], files["form"], **params.get("options", {}))
+                        file_loader = KoboToolboxLoader(package, files["data"], files["form"], **params.get("options", {}))
                     else:
-                        file_loader = KoboToolboxLoader(params["package"], files["data"], **params.get("options", {}))
+                        file_loader = KoboToolboxLoader(package, files["data"], **params.get("options", {}))
                 else:
-                    file_loader = get_file_loader(params["package"], files["data"], **params.get("options", {}))
-                    
-                # invoking specific method of loader instance
-                loader_result = getattr(file_loader, loader_method)()
+                    file_loader = get_file_loader(package, files["data"], **params.get("options", {}))
+
+                # lock transaction for securing concurrent write access to the catalog
+                with catalog_lock(f"catalog_lock_{package}"):
+                    # invoking specific method of loader instance
+                    loader_result = getattr(file_loader, loader_method)()
                 response_status = (
                     status.HTTP_200_OK
                     if loader_result.get("success", False)
@@ -226,12 +230,14 @@ class DatapackageManager:
         foreign_resource_name = body["to"]
         pairs = body["pairs"]
 
-        if loader_method == LoaderMethod.ADD:
-            Loader.add_foreign_key(package, resource_name, foreign_resource_name, pairs)
-        elif loader_method == LoaderMethod.REMOVE:
-            Loader.remove_foreign_key(package, resource_name, foreign_resource_name)
-        else:
-            raise DatapackageException(f"Unhandled method {loader_method} for foreign keys.")
+        # lock transaction for securing concurrent write access to the catalog
+        with catalog_lock(f"catalog_lock_{package}"):
+            if loader_method == LoaderMethod.ADD:
+                Loader.add_foreign_key(package, resource_name, foreign_resource_name, pairs)
+            elif loader_method == LoaderMethod.REMOVE:
+                Loader.remove_foreign_key(package, resource_name, foreign_resource_name)
+            else:
+                raise DatapackageException(f"Unhandled method {loader_method} for foreign keys.")
 
         # Clear the user and public caches after modifying the datapackage
         clear_user_cache(self.request.user.id)

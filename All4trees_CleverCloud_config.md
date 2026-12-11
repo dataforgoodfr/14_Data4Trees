@@ -18,8 +18,7 @@ séparées :
 -   **all4trees-data-catalog** : add-on Clever Cloud FS Bucket, système de fichier persistant monté dans le backend pour stocker le catalogue de données.
 -   **all4trees-catalog-init** : application Task Clever Cloud,
     exécutée une seule fois pour initialiser le catalogue (voir [./backend/Makefile](./backend/Makefile))
--   **all4trees-superuser-init** : application Task Clever Cloud,
-    exécutée une seule fois pour créer l'utilisateur admin de Django.
+-   **all4trees-backend-task** : application Task Clever Cloud, pour éxecuter des commandes ponctuelles (migrations, creation de bases, de user, etc.)
 
 Le dépôt principal est `https://github.com/dataforgoodfr/14_Data4Trees`, et les applications pointent sur une branche de release `all4trees-release/1.0.0`.
 
@@ -229,14 +228,14 @@ L'initialisation du catalogue n'est pas dans
 `CC_PRE_RUN_HOOK`. Cela évite de télécharger ou reconstruire des
 centaines de fichiers à chaque redémarrage ou déploiement.
 
-### 2.6 Task Clever Cloud --- initialisation du superuser Django
+### 2.6 Task Clever Cloud --- Commande ponctuelle
 
 #### Informations générales 
 
  -------------------------------------------------------------------
 | Propriété                    | Valeur connue                      |
 | ---------------------------- | ---------------------------------- |
-| Nom                          | `all4Trees-superuser-init`         | 
+| Nom                          | `all4Trees-backend-task`         | 
 | Type                         | Python Task                        |
 | Plan                         | XS  ( 1 CPUs, 1 GiB RAM)           |
 | Région                       | Paris, France (infra:clever-cloud) |
@@ -245,20 +244,21 @@ centaines de fichiers à chaque redémarrage ou déploiement.
 
 Une application Task Clever Cloud a été créée pour initialiser l'utilisateur admin de Django dans postgreSQL.
 Elle n'est pas vouée à être excutée une nouvelle fois, sauf réinitialisation de la base de données.
+Cette tâche peut être réutilisée pour exécuter des commandes ponctuelles et nécessaires avant tout déploiement.
 
 #### Variables d'environnement
 
- ----------------------------------------------------------------------------------------------------------
-| Variable                    | Valeur / forme connue                                                      |Rôle                                      |
-| --------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Variable                    | Valeur / forme connue                                                      |Rôle                                                |
+| --------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
 | `CC_PYTHON_VERSION`         | `3.14`                                                                     | Version de Python utilisée par la Task. 
-| `CC_RUN_COMMAND`            | `uv run --directory backend python -u manage.py createsuperuser --noinput` | Commande de création du superutilisateur. |
-| `DATABASE_URL`              | `<DATABASE_URL>`                                                           | Connexion à PostgreSQL.                    |
-| `DJANGO_SECRET_KEY`         | `<DJANGO_SECRET_KEY>`                                                      | Clé cryptographique Django.                |
-| `DJANGO_SUPERUSER_EMAIL`    | `<DJANGO_SUPERUSER_EMAIL>`                                                 | Adresse électronique du superutilisateur. |
-| `DJANGO_SUPERUSER_PASSWORD` | `<DJANGO_SUPERUSER_PASSWORD>`                                              | Mot de passe du superutilisateur.         |
-| `DJANGO_SUPERUSER_USERNAME` | `<DJANGO_SUPERUSER_USERNAME>`                                              | Nom du superutilisateur Django.           |
- ----------------------------------------------------------------------------------------------------------
+| `CC_RUN_COMMAND`            | `uv run --directory backend python -u manage.py createsuperuser --noinput` | Exemple de commande (création du superutilisateur) |
+| `DATABASE_URL`              | `<DATABASE_URL>`                                                           | Connexion à PostgreSQL.                            |
+| `DJANGO_SECRET_KEY`         | `<DJANGO_SECRET_KEY>`                                                      | Clé cryptographique Django.                        |
+| `DJANGO_SUPERUSER_EMAIL`    | `<DJANGO_SUPERUSER_EMAIL>`                                                 | Adresse électronique du superutilisateur.          |
+| `DJANGO_SUPERUSER_PASSWORD` | `<DJANGO_SUPERUSER_PASSWORD>`                                              | Mot de passe du superutilisateur.                  |
+| `DJANGO_SUPERUSER_USERNAME` | `<DJANGO_SUPERUSER_USERNAME>`                                              | Nom du superutilisateur Django.                    |
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ## 3. Routage par domaine et chemins
 

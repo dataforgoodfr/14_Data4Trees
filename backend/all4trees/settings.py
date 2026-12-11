@@ -120,11 +120,14 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL:
 
     DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-        )
+        "default": dj_database_url.parse(DATABASE_URL,conn_max_age=600)
     }
+
+    if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+        INSTALLED_APPS += [
+            "pgactivity",
+            "pglock",
+        ]
 else:
     DATABASES = {
         "default": {
@@ -209,9 +212,19 @@ LOGGING = {
 
 }
 
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "catalog_cache",
+if DATABASE_URL:
+
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "catalog_cache",
+        }
     }
-}
+
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "catalog_cache",
+        }
+    }
