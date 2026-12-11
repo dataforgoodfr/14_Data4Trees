@@ -37,7 +37,7 @@ export const BioInventoryPopupContent: FC<BioInventoryPopupContentProps> = ({
   );
 
   const title = t("popup.bioInventory.title", {
-    id: data.id,
+    id: data.code,
     ns: "all4trees",
     type:
       findLabel(
