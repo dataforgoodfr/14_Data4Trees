@@ -10,7 +10,7 @@ services:
       - "8000"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.backend-data4trees-staging.rule=Host(`data4trees.services.d4g.fr`) && PathRegexp(`^/(static|api|api-auth|auth|admin|token)`)
+      - traefik.http.routers.backend-data4trees-staging.rule=Host(`data4trees.services.d4g.fr`) && PathRegexp(`^/(static|api|auth|admin|token)`)
       - traefik.http.routers.backend-data4trees-staging.entryPoints=webtls
       - traefik.http.routers.backend-data4trees-staging.tls=true
       - traefik.docker.network=d4g-internal
