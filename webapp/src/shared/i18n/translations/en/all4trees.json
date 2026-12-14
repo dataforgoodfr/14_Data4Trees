@@ -45,7 +45,7 @@
       "year": "Year"
     },
     "sidebarLayout": {
-      "calculationFilters": "Report",
+      "calculationFilters": "Households",
       "displayFilters": "Display",
       "title": "Filtering panel"
     }
