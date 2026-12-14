@@ -66,6 +66,7 @@ CORS_ALLOW_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",  # see https://whitenoise.readthedocs.io/en/stable/django.html#using-whitenoise-in-development
+    "all4trees.middleware.HealthCheckMiddleware",
     "users",
     "django.contrib.admin",
     "django.contrib.admindocs",
