@@ -18,11 +18,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from .views import health_check_view
+
 urlpatterns = [
     path("admin/doc/", include("django.contrib.admindocs.urls")),
     path("admin/", admin.site.urls),
     path("api/", include("users.urls")),
     path("api/maps/", include("maps.urls")),
     path("api/catalog/", include("data_catalog.urls")),
+    path("health/", health_check_view, name="health_check"),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]
