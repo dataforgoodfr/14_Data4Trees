@@ -141,6 +141,13 @@ checked are built with the `cql` builder and ANDed with the rest via
   **not** from the panel: the sidebar keeps it in a hidden `<Activity>` until
   its tab is opened. Nothing is sent when the persisted state is empty. The
   layer shows unfiltered data until the filtered data arrives.
+- **Open popup**: an enquete popup open while filters are applied (or
+  replayed) updates in place, keeping its tab and scroll. Coordo finds the
+  village again in the recomputed data through the popup's `featureKey`
+  (`ENQUETE_FEATURE_KEY` in `shared/api/layers.ts`, the layer's `groupby`
+  columns), since feature ids change with every recomputation. When no
+  household of that village matches anymore, the popup keeps its header and
+  says so, and fills back in if the filters are widened again.
 - coordo keeps one request per layer and cancels the older one with an
   `AbortError` (`isAbortError`), for instance when "Apply" is clicked before the
   replay finished. That error is ignored.

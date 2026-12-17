@@ -233,6 +233,7 @@
       "title": "Placette {{ type }} n°{{ id }}"
     },
     "socioEco": {
+      "noMatch": "Aucun ménage ne correspond aux filtres de l’onglet Rapport.",
       "subtitleCount": "",
       "subtitleCount_one": "{{ count }} ménage enquêté",
       "subtitleCount_other": "{{ count }} ménages enquêtés",
