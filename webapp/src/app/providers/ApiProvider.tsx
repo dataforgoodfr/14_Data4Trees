@@ -10,8 +10,11 @@ interface ApiProviderProps {
 }
 
 export function ApiProvider({ children }: ApiProviderProps) {
-  const { token } = useAuth();
-  const api = useMemo(() => createApiClient(token), [token]);
+  const { refreshAccessToken, token } = useAuth();
+  const api = useMemo(
+    () => createApiClient(token, refreshAccessToken),
+    [refreshAccessToken, token],
+  );
 
   return <ApiContext.Provider value={api}>{children}</ApiContext.Provider>;
 }

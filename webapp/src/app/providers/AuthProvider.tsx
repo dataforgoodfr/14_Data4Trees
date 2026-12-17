@@ -1,6 +1,6 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
-import { AuthContext, verifyToken } from "@features/auth";
+import { AuthContext, logoutToken, refreshToken } from "@features/auth";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -12,44 +12,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (!storedToken) {
-      setIsAuthLoading(false);
-      return;
+  const refreshAccessToken = useCallback(async () => {
+    const accessToken = await refreshToken();
+    setToken(accessToken);
+    setIsAuthenticated(accessToken !== null);
+    if (!accessToken) {
+      localStorage.removeItem("username");
     }
+    return accessToken;
+  }, []);
 
-    async function checkToken(token: string) {
+  useEffect(() => {
+    let isMounted = true;
+    async function restoreSession() {
       try {
-        const isValid = await verifyToken(token);
-        if (isValid) {
-          setToken(token);
-          setIsAuthenticated(true);
-        } else {
-          // Token invalide, nettoyer le localStorage
-          localStorage.removeItem("token");
+        await refreshAccessToken();
+      } catch (error) {
+        if (isMounted) {
           localStorage.removeItem("username");
         }
-      } catch {
-        localStorage.removeItem("token");
-        localStorage.removeItem("username");
+        throw error;
+      } finally {
+        if (isMounted) {
+          setIsAuthLoading(false);
+        }
       }
-
-      setIsAuthLoading(false);
     }
 
-    checkToken(storedToken);
-  }, []);
+    void restoreSession();
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshAccessToken]);
 
   const login = (newToken: string) => {
     setToken(newToken);
     setIsAuthenticated(true);
-    localStorage.setItem("token", newToken);
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
+  const logout = async () => {
+    await logoutToken();
     localStorage.removeItem("username");
     setToken(null);
     setIsAuthenticated(false);
@@ -59,7 +61,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext
-      value={{ isAuthenticated, isAuthLoading, login, logout, token }}
+      value={{
+        isAuthenticated,
+        isAuthLoading,
+        login,
+        logout,
+        refreshAccessToken,
+        token,
+      }}
     >
       {children}
     </AuthContext>
