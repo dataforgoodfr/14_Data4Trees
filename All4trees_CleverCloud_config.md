@@ -1,6 +1,6 @@
 # Data4Trees / All4Trees --- Configuration Clever Cloud
 
-> **Document de référence --- Dernière mise à jour le 1er décembre 2026**\
+> **Document de référence --- Dernière mise à jour le 14 décembre 2026**\
 > Ce document rassemble toutes les informations concernant le déploiement effectué sur CleverCloud :
 > la stack applicative, les ocnfigurations de chaque applications et une explication de chacune des décisions prises. 
 > Ce document doit obligatoirement être lu avant toute modification de la configuration du projet All4Trees sur CleverCloud.
@@ -13,6 +13,7 @@ Le déploiement de production repose sur des applications Clever Cloud
 séparées :
 
 -   **14-all4Trees-backend** : application Python native Clever Cloud pour le backend Django.
+-   **14-all4Trees-backend-test** : application Python native Clever Cloud pour tester le backend Django.
 -   **14-all4Trees-frontend** : application Clever Cloud Static pour le frontend React.
 -   **all4trees-PostgreSQL** : add-on base de données PostgreSQL managé par Clever Cloud.
 -   **all4trees-data-catalog** : add-on Clever Cloud FS Bucket, système de fichier persistant monté dans le backend pour stocker le catalogue de données.
@@ -85,7 +86,11 @@ paramètres communiqués. Les secrets ne sont pas inclus.
     et `DJANGO_CSRF_TRUSTED_ORIGINS` sont lues par [le fichier settings.py](./backend/all4trees/settings.py)
 -   `FS_BUCKET_URL` et `POSTGRESQL_HOST` sont fournies par les add-ons CleverCloud. 
 -   La commande `CC_PYTHON_UV_RUN_COMMAND` utilisant Gunicorn a été configurée avec l'aide de l'article suivant : [https://djangoproject.in/blog/gunicorn-configuration/#worker-classes-sync-gthread-and-uvicorn](https://djangoproject.in/blog/gunicorn-configuration/#worker-classes-sync-gthread-and-uvicorn)
--    
+-
+
+### Application test
+
+L'application `14-all4trees-backend-test` est une copie de `14-all4Trees-backend` pour réaliser des tests de déploiement.
 
 ### 2.2 Frontend React Static
 
