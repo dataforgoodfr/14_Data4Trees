@@ -3,6 +3,7 @@ export type BioInventoryData = {
   date: Date;
   loc1: number;
   loc2: number;
+  code: number;
   type: number;
   cohort: number;
   project: string;
